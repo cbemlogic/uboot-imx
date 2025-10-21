@@ -513,6 +513,10 @@ int board_late_init(void)
 
 		var_carrier_eeprom_get_revision(&carrier_eeprom, carrier_rev, sizeof(carrier_rev));
 		env_set("carrier_rev", carrier_rev);
+		/* if carrier_rev matches sym-1.6, override to your new board_name */
+		if (!strcmp(carrier_rev, "sym-1.6")) {
+			env_set("board_name", "VAR-SOM-ROOMBOARD");
+		}
 
 		/* SoM Features ENV */
 		env_set("som_has_wbe", (ep->features & VAR_EEPROM_F_WBE) ? "1" : "0");

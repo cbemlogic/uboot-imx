@@ -122,7 +122,9 @@
 		"unzip ${img_addr} ${loadaddr}\0" \
 	"findfdt=" \
 		"if test $fdt_file = undefined; then " \
-			"if test $board_name = VAR-SOM-MX8M-PLUS; then " \
+			"if test $board_name = VAR-SOM-ROOMBOARD; then " \
+				"setenv fdt_file imx8mp-var-som-symphony.dtb; " \
+			"elif test $board_name = VAR-SOM-MX8M-PLUS; then " \
 				"if test ${som_rev} -lt 2; then " \
 					"setenv fdt_file imx8mp-var-som-1.x-symphony.dtb; " \
 				"elif test ${som_has_wbe} = 1; then " \
