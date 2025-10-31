@@ -93,7 +93,7 @@
 	"ip_dyn=yes\0" \
 	"mmcdev="__stringify(CONFIG_SYS_MMC_ENV_DEV)"\0" \
 	"mmcblk=1\0" \
-	"mmcpart=1\0" \
+	"mmcpart=2\0" \
 	"mmcautodetect=yes\0" \
 	"m7_addr=0x7e0000\0" \
 	"m7_bin=hello_world.bin\0" \
