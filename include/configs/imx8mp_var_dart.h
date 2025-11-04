@@ -95,6 +95,12 @@
 	"mmcblk=1\0" \
 	"mmcpart=2\0" \
 	"mmcautodetect=yes\0" \
+	"bootlimit=3\0" \
+	"bootcount=0\0" \
+	"upgrade_available=0\0" \
+	"boot_part=2\0"    /* default: A partition = mmcblk1p2 */ \
+	"rootfsA=2\0" \
+	"rootfsB=3\0" \
 	"m7_addr=0x7e0000\0" \
 	"m7_bin=hello_world.bin\0" \
 	"use_m7=no\0" \
@@ -163,6 +169,17 @@
 				"fi; " \
 			"fi; " \
 		"fi;\0" \
+	"set_bootargs_a=setenv mmcpart ${rootfsA}; " \
+		"setenv bootargs ${mcore_clk} console=${console} " \
+		"root=/dev/mmcblk${mmcblk}p${rootfsA} rootwait rw ${cma_size} cma_name=linux,cma;\0" \
+	"set_bootargs_b=setenv mmcpart ${rootfsB}; " \
+		"setenv bootargs ${mcore_clk} console=${console} " \
+		"root=/dev/mmcblk${mmcblk}p${rootfsB} rootwait rw ${cma_size} cma_name=linux,cma;\0" \
+	"bootcount_check=if test ${bootcount} -gt ${bootlimit}; then " \
+		"echo Boot failed too many times, rolling back...; run altbootcmd; fi;\0" \
+	"altbootcmd=echo Rolling back to previous slot...; " \
+		"if test ${boot_part} = ${rootfsA}; then setenv boot_part ${rootfsB}; else setenv boot_part ${rootfsA}; fi; " \
+		"setenv upgrade_available 0; setenv bootcount 0; saveenv; reset;\0" \
 	"mmcboot=echo Booting from mmc ...; " \
 		"run mmcargs; " \
 		"run optargs; " \
@@ -198,10 +215,21 @@
 				"echo WARN: Cannot load the DT; " \
 			"fi; " \
 		"fi;\0" \
-	"bsp_bootcmd=echo Running BSP bootcmd ...; " \
+	"bsp_bootcmd=echo Running BSP bootcmd with A/B support...; " \
+		"run bootcount_check; " \
 		"run ramsize_check; " \
 		"mmc dev ${mmcdev}; " \
 		"if mmc rescan; then " \
+			"if test ${upgrade_available} = 1; then " \
+				"echo Upgrade pending, trying new rootfs ${boot_part}; " \
+			"else " \
+				"echo Booting normally from rootfs ${boot_part}; " \
+			"fi; " \
+			"if test ${boot_part} = ${rootfsA}; then " \
+				"run set_bootargs_a; " \
+			"else " \
+				"run set_bootargs_b; " \
+			"fi; " \
 			"if test ${use_m7} = yes && run loadm7bin; then " \
 				"run runm7bin; " \
 			"fi; " \
@@ -215,6 +243,7 @@
 				"fi; " \
 			"fi; " \
 		"fi;"
+
 
 /* Link Definitions */
 
