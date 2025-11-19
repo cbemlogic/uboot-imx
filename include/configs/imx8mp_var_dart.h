@@ -92,15 +92,15 @@
 	"bootm_size=0x10000000\0" \
 	"ip_dyn=yes\0" \
 	"mmcdev="__stringify(CONFIG_SYS_MMC_ENV_DEV)"\0" \
-	"mmcblk=1\0" \
-	"mmcpart=2\0" \
+	"mmcblk=2\0" \
+	"mmcpart=1\0" \
 	"mmcautodetect=yes\0" \
 	"bootlimit=3\0" \
 	"bootcount=0\0" \
 	"upgrade_available=0\0" \
-	"boot_part=2\0"    /* default: A partition = mmcblk1p2 */ \
-	"rootfsA=2\0" \
-	"rootfsB=3\0" \
+	"boot_part=1\0"    /* default: A partition = mmcblk2p1 */ \
+	"rootfsA=1\0" \
+	"rootfsB=2\0" \
 	"m7_addr=0x7e0000\0" \
 	"m7_bin=hello_world.bin\0" \
 	"use_m7=no\0" \
