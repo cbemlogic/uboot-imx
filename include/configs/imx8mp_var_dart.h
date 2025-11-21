@@ -101,6 +101,8 @@
 	"boot_part=1\0"    /* default: A partition = mmcblk2p1 */ \
 	"rootfsA=1\0" \
 	"rootfsB=2\0" \
+	"factory=3\0" \
+	"boot_factory=0\0" \
 	"m7_addr=0x7e0000\0" \
 	"m7_bin=hello_world.bin\0" \
 	"use_m7=no\0" \
@@ -175,6 +177,9 @@
 	"set_bootargs_b=setenv mmcpart ${rootfsB}; " \
 		"setenv bootargs ${mcore_clk} console=${console} " \
 		"root=/dev/mmcblk${mmcblk}p${rootfsB} rootwait rw ${cma_size} cma_name=linux,cma;\0" \
+	"set_bootargs_factory=setenv mmcpart 3; " \
+		"setenv bootargs ${mcore_clk} console=${console} " \
+		"root=/dev/mmcblk${mmcblk}p${factory} rootwait rw ${cma_size} cma_name=linux,cma;\0" \
 	"bootcount_check=if test ${bootcount} -gt ${bootlimit}; then " \
 		"echo Boot failed too many times, rolling back...; run altbootcmd; fi;\0" \
 	"altbootcmd=echo Rolling back to previous slot...; " \
@@ -215,17 +220,19 @@
 				"echo WARN: Cannot load the DT; " \
 			"fi; " \
 		"fi;\0" \
-	"bsp_bootcmd=echo Running BSP bootcmd with A/B support...; " \
-		"run bootcount_check; " \
+	"bsp_bootcmd=echo Running BSP bootcmd with A/B+Factory support...; " \
+		"if test ${boot_factory} = 1; then " \
+			"echo Factory boot requested on mmcblk${mmcblk}p${factory}; " \
+			"setenv boot_part ${factory}; " \
+		"else " \
+			"run bootcount_check; " \
+		"fi; " \
 		"run ramsize_check; " \
 		"mmc dev ${mmcdev}; " \
 		"if mmc rescan; then " \
-			"if test ${upgrade_available} = 1; then " \
-				"echo Upgrade pending, trying new rootfs ${boot_part}; " \
-			"else " \
-				"echo Booting normally from rootfs ${boot_part}; " \
-			"fi; " \
-			"if test ${boot_part} = ${rootfsA}; then " \
+			"if test ${boot_part} = ${factory}; then " \
+				"run set_bootargs_factory; " \
+			"elif test ${boot_part} = ${rootfsA}; then " \
 				"run set_bootargs_a; " \
 			"else " \
 				"run set_bootargs_b; " \
